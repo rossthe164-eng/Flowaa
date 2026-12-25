@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тебе</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0b1030}canvas{display:block;width:100%;height:100%}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+var TITLE='это тебе', WORD='ты мне дорога ';
+var c=document.getElementById('c'),g=c.getContext('2d'),m=document.createElement('canvas'),p=m.getContext('2d',{willReadFrequently:true});
+var W,H,S=9,cols,rows,start=Date.now();
+function size(){var d=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);cols=m.width=Math.ceil(W/S);rows=m.height=Math.ceil(H/S);}
+addEventListener('resize',size);size();c.onclick=function(){start=Date.now()};
+function ease(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+function petal(angle,w,h,color){p.save();p.rotate(angle);p.fillStyle=color;p.beginPath();p.moveTo(0,0);
+p.bezierCurveTo(-w,-h*.1,-w*.9,-h*.75,0,-h);p.bezierCurveTo(w*.9,-h*.75,w,-h*.1,0,0);p.fill();
+p.strokeStyle='#fff1c9';p.lineWidth=.8;p.stroke();p.restore();}
+function frame(){
+ var t=(Date.now()-start)/1000,grow=ease(t/2.5),open=ease((t-2)/3),sway=Math.sin(t*1.2)*.04;
+ var u=Math.min(cols,rows*.6);
+ p.clearRect(0,0,cols,rows);p.save();p.translate(cols/2,rows*.9);p.rotate(sway);
+ var top=-u*.85*grow;
+ p.strokeStyle='#3fbf7f';p.lineWidth=u*.045;p.beginPath();p.moveTo(0,0);p.quadraticCurveTo(u*.08,top*.5,0,top);p.stroke();
+ [-1,1].forEach(function(s){p.save();p.translate(u*.02,top*.15);petal(s*.65,u*.11*grow,u*.5*grow,'#279a68');p.restore();});
+ if(grow>.6){p.translate(0,top);var k=(grow-.6)*2.5,h=u*.56*k,w=u*.22*k,a=.12+.5*open;
+  petal(0,w,h*1.08,'#e8553d');petal(-a,w,h,'#ff7a45');petal(a,w,h,'#ff7a45');petal(0,w*(1-.25*open),h*.82,'#ffb03a');}
+ p.restore();
+ var px=p.getImageData(0,0,cols,rows).data;
+ g.fillStyle='#0b1030';g.fillRect(0,0,W,H);
+ g.textAlign='center';g.textBaseline='middle';g.font='bold '+(S+2)+'px Courier,monospace';
+ for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){var i=(y*cols+x)*4;if(px[i+3]<110)continue;
+  g.fillStyle='rgb('+px[i]+','+px[i+1]+','+px[i+2]+')';g.fillText(WORD[(x+y*5)%WORD.length],x*S,y*S);}
+ g.globalAlpha=ease((t-4)/1.5);g.fillStyle='#fff1c9';g.font='italic 30px Georgia,serif';g.fillText(TITLE,W/2,H*.12);g.globalAlpha=1;
+ requestAnimationFrame(frame);
+}
+frame();
+</script></body></html>
